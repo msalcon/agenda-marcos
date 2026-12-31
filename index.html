@@ -181,6 +181,7 @@ footer{margin-top:28px;display:flex;justify-content:space-between;flex-wrap:wrap
     <b class="logo"><span>Agenda</span><span style="color:var(--muted);font-weight:400">/ 2027</span></b>
     <div class="row hdr-actions">
       <small class="row" style="gap:6px"><i id="syncDot" class="dot"></i><span id="stateText"></span></small>
+      <button id="syncBtn" class="ghost" onclick="ghPull(false)" title="Sincronizar ahora" style="display:none;padding:6px 8px">↻</button>
       <button class="ghost" onclick="edit('reminders')" title="Recordatorio sin fecha">＋ Recordatorio</button>
       <button class="btn-primary" onclick="edit('tasks')">＋ Tarea</button>
     </div>
@@ -231,6 +232,7 @@ function notice(){
   else if(syncState==='err'){dot.className='dot err';txt='Pendiente de red · '+(syncMsg||'guardado en local')}
   else{dot.className='dot ok';txt='Conectado a GitHub · '+gh.owner+'/'+gh.repo}
   $('statusLine').textContent=$('stateText').textContent=txt;
+  if($('syncBtn'))$('syncBtn').style.display=(gh.token&&gh.owner&&gh.repo)?'inline-flex':'none';
 }
 
 function save(redraw=true,push=true){
@@ -515,7 +517,10 @@ async function restore(file){
 }
 
 render();
-if(gh.token&&gh.owner&&gh.repo)ghPull(true);
+let lastPull=0;function autoPull(){if(!gh.token||!gh.owner||!gh.repo||Date.now()-lastPull<10000)return;lastPull=Date.now();ghPull(true)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoPull()});
+window.addEventListener('focus',autoPull);
+autoPull();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body>
