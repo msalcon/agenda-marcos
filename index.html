@@ -340,6 +340,13 @@ function timeline(list, first, last){
       return '<div class="timeblock '+(t.done?'done':'')+'" data-id="'+esc(t.id)+'" style="top:'+top+'px;height:'+h+'px;--c:'+esc(t.color||db.accent)+'"><div class="timeblock-move" title="Arrastra para cambiar la hora">⠿</div><div class="timeblock-text" onclick="if(!window._dragSuppress)edit(\'tasks\',\''+esc(t.id)+'\')"><strong>'+esc(t.title)+'</strong><br><span>'+esc(t.start)+(t.end?' – '+esc(t.end):'')+'</span></div><input aria-label="Completada" type="checkbox" '+(t.done?'checked':'')+' onchange="toggle(\''+esc(t.id)+'\',this.checked)"><div class="timeblock-resize" title="Arrastra para cambiar la duración">━</div></div>';
     }).join('')+'</div>';
 }
+document.addEventListener('click', e=>{
+  const grid=e.target.closest('.timegrid');
+  if(!grid || e.target.closest('.timeblock,button,input') || window._dragSuppress)return;
+  const rect=grid.getBoundingClientRect();
+  const mins=Math.max(0,Math.min(1425, Math.floor(((e.clientY-rect.top)/(+grid.dataset.px))*4)*15+(+grid.dataset.first)));
+  edit('tasks','',pad(Math.floor(mins/60))+':'+pad(mins%60));
+});
 document.addEventListener('pointerdown',e=>{
   const handle=e.target.closest('.timeblock-move,.timeblock-resize');if(!handle||e.button!==0)return;
   const el=handle.closest('.timeblock'), grid=el.closest('.timegrid'),t=db.tasks.find(x=>x.id===el.dataset.id);if(!t)return;
@@ -371,7 +378,7 @@ function daily(){
       doneH=hs.filter(h=>r.habits?.[h.id]).length,
       openRem=db.reminders.filter(x=>!x.done).slice(0,5);
   return '<div class="banner"><div><div class="tag">Próximo bloque</div>'+(next?btn('<b>'+esc(next.title)+'</b> · '+fmt(next.date,{day:'numeric',month:'short'})+' · '+next.start,jump(next.date),'bare'):'<span class="hint">Sin tareas próximas programadas</span>')+'</div><div class="row">'+btn('Ideas y diario ('+db.reminders.filter(x=>!x.done).length+')','go(day,4)','ghost')+'</div></div>'+
-  '<div class="split"><div class="card"><div class="bar"><h2>Horario</h2><small>'+list.filter(t=>t.done).length+' / '+list.length+' completadas</small></div><p class="hint" style="margin-top:0">Arrastra ⠿ para mover; arrastra el borde inferior para ajustar la duración. Pulsa el título para editar.</p>'+
+  '<div class="split"><div class="card"><div class="bar"><h2>Horario</h2><small>'+list.filter(t=>t.done).length+' / '+list.length+' completadas</small></div><p class="hint" style="margin-top:0">Pulsa una franja vacía para crear una tarea. Arrastra ⠿ para mover un bloque o su borde inferior para ajustar la duración.</p>'+
   timeline(list,first,last)+
   '</div><div>'+
   '<div class="card"><div class="bar"><h2>Hábitos</h2>'+btn('Ajustar','go(day,7)','ghost')+'</div>'+
