@@ -184,6 +184,20 @@ footer{margin-top:28px;display:flex;justify-content:space-between;flex-wrap:wrap
 .timeblock-text{flex:1;min-width:0;cursor:pointer;font-size:12px;line-height:1.3}
 .timeblock-text span{font-size:11px}
 
+
+/* Compactar contenido sin modificar las horas reales del evento */
+.timeblock{container-type:inline-size;gap:3px;padding:2px 3px 12px}
+.timeblock-move{padding:0 2px;font-size:15px;line-height:1;flex:none}
+.timeblock input[type=checkbox]{width:14px;height:14px;margin:1px;flex:none}
+.timeblock-text{overflow:hidden;overflow-wrap:anywhere;line-height:1.15;font-size:clamp(9px,8cqw,12px)}
+.timeblock-text strong{font-size:inherit;font-weight:650}
+.timeblock-text span{font-size:clamp(8px,7cqw,11px);white-space:normal}
+.timeblock.is-short{padding-bottom:2px;align-items:center}
+.timeblock.is-short .timeblock-text{white-space:nowrap;text-overflow:ellipsis}
+.timeblock.is-short .timeblock-text br{display:none}
+.timeblock.is-short .timeblock-text span::before{content:' · '}
+.timeblock.is-short .timeblock-resize{height:8px;line-height:6px;bottom:0}
+
 </style>
 </head>
 <body>
@@ -345,7 +359,7 @@ function timeline(list, first, last){
     seq(last-first+1).map(i=>'<div class="timegrid-hour" style="top:'+(i*px)+'px"><button type="button" class="hour" onclick="edit(\'tasks\',\'\',\''+pad(first+i)+':00\')">'+pad(first+i)+':00</button></div>').join('')+
     layoutOverlaps(list).map(({t,start:s,end:e,column,columns})=>{
       let top=(s-min)*px/60,h=Math.max(24,(e-s)*px/60);
-      return '<div class="timeblock '+(t.done?'done':'')+'" data-id="'+esc(t.id)+'" style="left:calc('+((column/columns)*100)+'% + '+(60-60*column/columns)+'px);width:calc('+(100/columns)+'% - '+(60/columns)+'px);right:auto;top:'+top+'px;height:'+h+'px;--c:'+esc(t.color||db.accent)+'"><div class="timeblock-move" title="Arrastra para cambiar la hora">⠿</div><div class="timeblock-text" onclick="if(!window._dragSuppress)edit(\'tasks\',\''+esc(t.id)+'\')"><strong>'+esc(t.title)+'</strong><br><span>'+esc(t.start)+(t.end?' – '+esc(t.end):'')+'</span></div><input aria-label="Completada" type="checkbox" '+(t.done?'checked':'')+' onchange="toggle(\''+esc(t.id)+'\',this.checked)"><div class="timeblock-resize" title="Arrastra para cambiar la duración">━</div></div>';
+      return '<div class="timeblock '+(t.done?'done ':'')+(h<48?'is-short':'')+'" title="'+esc(t.title+' · '+t.start+(t.end?' – '+t.end:''))+'" data-id="'+esc(t.id)+'" style="left:calc('+((column/columns)*100)+'% + '+(60-60*column/columns)+'px);width:calc('+(100/columns)+'% - '+(60/columns)+'px);right:auto;top:'+top+'px;height:'+h+'px;--c:'+esc(t.color||db.accent)+'"><div class="timeblock-move" title="Arrastra para cambiar la hora">⠿</div><div class="timeblock-text" onclick="if(!window._dragSuppress)edit(\'tasks\',\''+esc(t.id)+'\')"><strong>'+esc(t.title)+'</strong><br><span>'+esc(t.start)+(t.end?' – '+esc(t.end):'')+'</span></div><input aria-label="Completada" type="checkbox" '+(t.done?'checked':'')+' onchange="toggle(\''+esc(t.id)+'\',this.checked)"><div class="timeblock-resize" title="Arrastra para cambiar la duración">━</div></div>';
     }).join('')+'</div>';
 }
 document.addEventListener('click', e=>{
